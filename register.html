@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Register - Smart Placement Portal</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── NAVBAR ── */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 40px;
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+    }
+    .logo { color: white; font-size: 20px; font-weight: 700; text-decoration: none; }
+    .nav-link {
+      color: white; text-decoration: none; font-size: 14px;
+      background: rgba(255,255,255,0.2); padding: 8px 20px;
+      border-radius: 20px; font-weight: 600;
+    }
+    .nav-link:hover { background: rgba(255,255,255,0.3); }
+
+    /* ── REGISTER BOX ── */
+    .container {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 40px 20px;
+    }
+
+    .register-box {
+      background: white;
+      border-radius: 24px;
+      padding: 44px 48px;
+      width: 100%;
+      max-width: 520px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    }
+
+    .register-box h2 {
+      font-size: 26px;
+      font-weight: 800;
+      color: #1a1a2e;
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
+    .register-box p {
+      text-align: center;
+      color: #888;
+      font-size: 14px;
+      margin-bottom: 28px;
+    }
+
+    /* ── ROLE TABS ── */
+    .role-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      background: #f1f1f8;
+      padding: 6px;
+      border-radius: 12px;
+    }
+    .tab {
+      flex: 1; padding: 10px; border: none;
+      background: transparent; border-radius: 8px;
+      font-size: 13px; font-weight: 600;
+      cursor: pointer; color: #666; transition: all 0.2s;
+    }
+    .tab.active {
+      background: white; color: #4f46e5;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    /* ── FORM ── */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .form-group { margin-bottom: 18px; }
+    .form-group label {
+      display: block; font-size: 13px;
+      font-weight: 600; color: #444; margin-bottom: 7px;
+    }
+    .form-group input,
+    .form-group select {
+      width: 100%; padding: 13px 16px;
+      border: 2px solid #e8e8f0; border-radius: 10px;
+      font-size: 15px; outline: none;
+      transition: border-color 0.2s; color: #1a1a2e;
+      background: white;
+    }
+    .form-group input:focus,
+    .form-group select:focus { border-color: #4f46e5; }
+
+    .error {
+      color: #e53e3e; font-size: 12px;
+      margin-top: 4px; display: block;
+    }
+
+    /* ── SUBMIT BUTTON ── */
+    .btn-register {
+      width: 100%; padding: 15px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white; border: none; border-radius: 12px;
+      font-size: 16px; font-weight: 700;
+      cursor: pointer; transition: opacity 0.2s, transform 0.2s;
+      margin-top: 8px;
+    }
+    .btn-register:hover { opacity: 0.92; transform: translateY(-1px); }
+
+    .msg {
+      margin-top: 14px; padding: 12px;
+      border-radius: 8px; text-align: center;
+      font-size: 14px; font-weight: 600; display: none;
+    }
+    .msg.success {
+      background: #f0fff4; color: #276749;
+      border: 1px solid #9ae6b4; display: block;
+    }
+    .msg.error-box {
+      background: #fff5f5; color: #c53030;
+      border: 1px solid #feb2b2; display: block;
+    }
+
+    .login-link {
+      text-align: center; margin-top: 20px;
+      font-size: 14px; color: #666;
+    }
+    .login-link a { color: #4f46e5; font-weight: 700; text-decoration: none; }
+
+    /* Student-only fields */
+    #studentFields { display: block; }
+    #recruiterFields { display: none; }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a href="/index.html" class="logo">🎓 SmartPlacement</a>
+    <a href="/index.html" class="nav-link">← Back to Login</a>
+  </nav>
+
+  <!-- REGISTER FORM -->
+  <div class="container">
+    <div class="register-box">
+      <h2>Create Your Account</h2>
+      <p>Join the Smart Placement Portal today</p>
+
+      <!-- Role Tabs -->
+      <div class="role-tabs">
+        <button class="tab active" onclick="setRole('student', this)">🎓 Student</button>
+        <button class="tab" onclick="setRole('recruiter', this)">🏢 Recruiter</button>
+      </div>
+
+      <form id="registerForm" action="/register" method="POST">
+        <input type="hidden" id="roleInput" name="role" value="student" />
+
+        <!-- Common Fields -->
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" name="name" id="name" placeholder="Rahul Sharma" />
+            <span class="error" id="nameError"></span>
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" name="email" id="email" placeholder="rahul@email.com" />
+            <span class="error" id="emailError"></span>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" name="password" id="password" placeholder="Min 6 characters" />
+            <span class="error" id="passError"></span>
+          </div>
+          <div class="form-group">
+            <label>Confirm Password</label>
+            <input type="password" id="confirmPassword" placeholder="Repeat password" />
+            <span class="error" id="confirmError"></span>
+          </div>
+        </div>
+
+        <!-- Student Only Fields -->
+        <div id="studentFields">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Roll Number</label>
+              <input type="text" name="rollNo" placeholder="CS2021001" />
+            </div>
+            <div class="form-group">
+              <label>Branch</label>
+              <select name="branch">
+                <option value="">Select Branch</option>
+                <option value="Computer Science">Computer Science</option>
+                <option value="Information Technology">Information Technology</option>
+                <option value="Electronics">Electronics</option>
+                <option value="Mechanical">Mechanical</option>
+                <option value="Civil">Civil</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>CGPA</label>
+              <input type="number" name="cgpa" placeholder="8.5" min="0" max="10" step="0.01" />
+            </div>
+            <div class="form-group">
+              <label>Phone Number</label>
+              <input type="text" name="phone" placeholder="9876543210" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Recruiter Only Fields -->
+        <div id="recruiterFields">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Company Name</label>
+              <input type="text" name="companyName" placeholder="TCS, Infosys..." />
+            </div>
+            <div class="form-group">
+              <label>Industry</label>
+              <select name="industry">
+                <option value="">Select Industry</option>
+                <option value="IT Services">IT Services</option>
+                <option value="Product">Product</option>
+                <option value="Finance">Finance</option>
+                <option value="Healthcare">Healthcare</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-register" id="registerBtn">
+          Create Account
+        </button>
+
+        <div id="msg" class="msg"></div>
+      </form>
+
+      <p class="login-link">Already have an account? <a href="/index.html">Login here</a></p>
+    </div>
+  </div>
+
+ <script>
+
+  window.addEventListener('load', function() {
+    var params = new URLSearchParams(window.location.search);
+    var role   = params.get('role');
+    if (role === 'recruiter') {
+      var tabs = document.querySelectorAll('.tab');
+      tabs.forEach(function(t) { t.classList.remove('active'); });
+      tabs[1].classList.add('active');
+      document.getElementById('roleInput').value = 'recruiter';
+      document.getElementById('studentFields').style.display  = 'none';
+      document.getElementById('recruiterFields').style.display = 'block';
+    }
+  });
+
+  function setRole(role, el) {
+    document.getElementById('roleInput').value = role;
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    if (role === 'student') {
+      document.getElementById('studentFields').style.display = 'block';
+      document.getElementById('recruiterFields').style.display = 'none';
+    } else {
+      document.getElementById('studentFields').style.display = 'none';
+      document.getElementById('recruiterFields').style.display = 'block';
+    }
+  }
+
+  document.getElementById('registerForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    ['nameError','emailError','passError','confirmError'].forEach(id => {
+      document.getElementById(id).textContent = '';
+    });
+    var name     = document.getElementById('name').value.trim();
+    var email    = document.getElementById('email').value.trim();
+    var password = document.getElementById('password').value.trim();
+    var confirm  = document.getElementById('confirmPassword').value.trim();
+    var ok = true;
+    if (!name) {
+      document.getElementById('nameError').textContent = '⚠ Enter your name';
+      ok = false;
+    }
+    if (!email || !email.includes('@')) {
+      document.getElementById('emailError').textContent = '⚠ Enter valid email';
+      ok = false;
+    }
+    if (password.length < 6) {
+      document.getElementById('passError').textContent = '⚠ Min 6 characters';
+      ok = false;
+    }
+    if (password !== confirm) {
+      document.getElementById('confirmError').textContent = '⚠ Passwords do not match';
+      ok = false;
+    }
+    if (!ok) return;
+    document.getElementById('registerBtn').textContent = 'Creating account...';
+    this.submit();
+  });
+
+  var params = new URLSearchParams(window.location.search);
+  var msg    = document.getElementById('msg');
+  if (params.get('msg') === 'registered') {
+    msg.textContent = '✅ Account created! You can now login.';
+    msg.className = 'msg success';
+  } else if (params.get('error') === 'exists') {
+    msg.textContent = '❌ Email already registered. Try logging in.';
+    msg.className = 'msg error-box';
+  } else if (params.get('error') === 'empty') {
+    msg.textContent = '⚠ Please fill all fields.';
+    msg.className = 'msg error-box';
+  } else if (params.get('error') === 'shortpass') {
+    msg.textContent = '⚠ Password must be at least 6 characters.';
+    msg.className = 'msg error-box';
+  }
+
+</script>
+
+</body>
+</html>

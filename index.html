@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Smart Placement Portal</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <nav class="navbar">
+    <div class="logo">🎓 SmartPlacement</div>
+    <div class="nav-links">
+      <a href="#home">Home</a>
+      <a href="#features">Features</a>
+      <a href="login.html">Login</a>
+    </div>
+  </nav>
+
+  <!-- HERO SECTION -->
+  <section class="hero" id="home">
+    <div class="hero-text">
+      <h1>Find Your Dream Job<br/>with <span>AI Power</span></h1>
+      <p>The smartest college placement portal — connecting students with top companies using Artificial Intelligence.</p>
+      <div class="hero-buttons">
+        <a href="/register.html" class="btn-primary">Register as Student</a>
+        <a href="/register.html?role=recruiter" class="btn-secondary">I'm a Recruiter</a>
+      </div>
+    </div>
+    <div class="hero-image">
+      <div class="floating-card card1">📄 Resume Score: <strong>87/100</strong></div>
+      <div class="floating-card card2">✅ Placed at <strong>TCS</strong></div>
+      <div class="floating-card card3">🤖 AI Match: <strong>92%</strong></div>
+      <div class="big-circle"></div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="stats">
+    <div class="stat-box">
+      <h2>1200+</h2>
+      <p>Students Placed</p>
+    </div>
+    <div class="stat-box">
+      <h2>350+</h2>
+      <p>Companies</p>
+    </div>
+    <div class="stat-box">
+      <h2>98%</h2>
+      <p>Success Rate</p>
+    </div>
+    <div class="stat-box">
+      <h2>₹8.5 LPA</h2>
+      <p>Avg Package</p>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features" id="features">
+    <h2 class="section-title">What Makes Us Smart?</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="icon">🤖</div>
+        <h3>AI Resume Scorer</h3>
+        <p>Upload your resume and get an ATS score with tips to improve it instantly.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">🎯</div>
+        <h3>Smart Job Match</h3>
+        <p>AI recommends the best jobs based on your skills and CGPA automatically.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">📊</div>
+        <h3>Placement Analytics</h3>
+        <p>Real-time dashboard showing placement stats, trends, and branch reports.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">📅</div>
+        <h3>Interview Scheduler</h3>
+        <p>Companies schedule interviews directly — you get notified instantly.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">🏢</div>
+        <h3>Company Portal</h3>
+        <p>Recruiters post jobs, shortlist students, and manage hiring in one place.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">🔒</div>
+        <h3>Secure & Fast</h3>
+        <p>Role-based login for Student, Recruiter, and Admin with full security.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOGIN SECTION -->
+  <section class="login-section" id="login">
+    <div class="login-box">
+      <h2>Login to Your Account</h2>
+      <p class="login-sub">Choose your role and sign in</p>
+
+      <!-- Role Tabs -->
+      <div class="role-tabs">
+        <button class="tab active" onclick="setRole('student', this)">🎓 Student</button>
+        <button class="tab" onclick="setRole('recruiter', this)">🏢 Recruiter</button>
+        <button class="tab" onclick="setRole('admin', this)">👨‍💼 Admin</button>
+      </div>
+
+      <!-- Login Form -->
+<form id="loginForm" action="/login" method="POST">
+  <input type="hidden" id="roleInput" name="role" value="student" />
+
+  <div class="form-group">
+    <label>Email Address</label>
+    <input type="email" name="email" placeholder="Enter your email" required />
+  </div>
+
+  <div class="form-group">
+    <label>Password</label>
+    <input type="password" name="password" placeholder="Enter your password" required />
+  </div>
+
+  <button type="submit" class="btn-login">Login</button>
+</form>
+
+<script>
+  // Role switcher tabs
+  function setRole(role, clickedTab) {
+    document.getElementById('roleInput').value = role;
+    document.querySelectorAll('.tab').forEach(function(tab) {
+      tab.classList.remove('active');
+    });
+    clickedTab.classList.add('active');
+  }
+
+  // Show messages from URL
+  var params = new URLSearchParams(window.location.search);
+  var msg    = document.getElementById('loginMessage');
+
+  if (params.get('error') === 'invalid') {
+    msg.textContent  = '❌ Wrong email, password, or role!';
+    msg.className    = 'login-message error';
+
+  } else if (params.get('error') === 'empty') {
+    msg.textContent  = '⚠ Please fill in all fields!';
+    msg.className    = 'login-message error';
+
+  } else if (params.get('msg') === 'registered') {
+    msg.textContent  = '✅ Account created! Please login now.';
+    msg.className    = 'login-message success';
+    msg.style.display = 'block';
+
+  } else if (params.get('msg') === 'loggedout') {
+    msg.textContent  = '👋 Logged out successfully!';
+    msg.className    = 'login-message success';
+    msg.style.display = 'block';
+  }
+</script>
+  <!-- FOOTER -->
+  <footer class="footer">
+    <p>🎓 SmartPlacement Portal &copy; 2025 | Built with Java + AI</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

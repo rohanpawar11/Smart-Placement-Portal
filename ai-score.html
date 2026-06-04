@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Resume Scorer — SmartPlacement</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Segoe UI',sans-serif; background:#f0f4ff; }
+    .topbar {
+      background:linear-gradient(135deg,#312e81,#4f46e5);
+      color:white; padding:16px 40px;
+      display:flex; justify-content:space-between; align-items:center;
+    }
+    .topbar h1 { font-size:18px; font-weight:700; }
+    .topbar a {
+      color:white; background:rgba(255,255,255,0.2);
+      padding:8px 18px; border-radius:20px;
+      text-decoration:none; font-size:13px; margin-left:10px;
+    }
+    .main { padding:32px 40px; max-width:900px; margin:0 auto; }
+    .page-title { font-size:28px; font-weight:800; color:#1a1a2e; margin-bottom:6px; }
+    .page-sub   { color:#888; font-size:15px; margin-bottom:24px; }
+    .tips-row { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:24px; }
+    .tip-pill {
+      background:#eef2ff; color:#4f46e5;
+      padding:6px 14px; border-radius:20px;
+      font-size:13px; font-weight:600;
+    }
+    .scorer-box {
+      background:white; border-radius:20px;
+      padding:36px 40px;
+      box-shadow:0 4px 20px rgba(0,0,0,0.06);
+      margin-bottom:24px;
+    }
+    .scorer-box h2 { font-size:18px; font-weight:700; margin-bottom:16px; color:#1a1a2e; }
+    textarea {
+      width:100%; height:280px;
+      border:2px solid #e8e8f0; border-radius:12px;
+      padding:16px; font-size:14px;
+      font-family:'Segoe UI',sans-serif;
+      resize:vertical; outline:none; color:#1a1a2e;
+      line-height:1.6; transition:border-color 0.2s;
+    }
+    textarea:focus { border-color:#4f46e5; }
+    .char-count { font-size:12px; color:#aaa; text-align:right; margin-top:6px; }
+    .sample-btn {
+      background:#f0fff4; color:#276749;
+      border:1px solid #9ae6b4;
+      padding:8px 18px; border-radius:8px;
+      font-size:13px; font-weight:600;
+      cursor:pointer; margin-top:12px;
+    }
+    .btn-score {
+      width:100%; padding:16px;
+      background:linear-gradient(135deg,#4f46e5,#7c3aed);
+      color:white; border:none; border-radius:12px;
+      font-size:17px; font-weight:700; cursor:pointer;
+      margin-top:20px;
+      display:flex; align-items:center; justify-content:center; gap:10px;
+    }
+    .btn-score:disabled { opacity:0.6; cursor:not-allowed; }
+    .spinner {
+      width:20px; height:20px;
+      border:3px solid rgba(255,255,255,0.3);
+      border-top-color:white; border-radius:50%;
+      animation:spin 0.8s linear infinite; display:none;
+    }
+    @keyframes spin { to { transform:rotate(360deg); } }
+
+    /* Result */
+    .result-box {
+      background:white; border-radius:20px;
+      padding:36px 40px;
+      box-shadow:0 4px 20px rgba(0,0,0,0.06);
+      display:none;
+    }
+    .score-section {
+      display:flex; align-items:center;
+      gap:40px; margin-bottom:32px; flex-wrap:wrap;
+    }
+    .score-ring-wrap { text-align:center; flex-shrink:0; }
+    .score-ring {
+      width:150px; height:150px; border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+      position:relative; margin:0 auto 12px;
+      background:conic-gradient(#4f46e5 0%, #e8e8f0 0%);
+    }
+    .score-inner {
+      width:110px; height:110px; border-radius:50%;
+      background:white; position:absolute;
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+    }
+    .score-number { font-size:36px; font-weight:800; color:#4f46e5; }
+    .score-total  { font-size:13px; color:#aaa; }
+    .score-label  { font-size:14px; font-weight:700; margin-top:4px; }
+    .score-info h3 { font-size:20px; font-weight:700; color:#1a1a2e; margin-bottom:8px; }
+    .score-info p  { color:#666; font-size:15px; line-height:1.6; }
+    .level-badge {
+      display:inline-block; padding:6px 20px;
+      border-radius:20px; font-size:14px;
+      font-weight:700; margin-bottom:16px;
+    }
+    .tips-section h3     { font-size:18px; font-weight:700; margin-bottom:16px; color:#1a1a2e; }
+    .tip-card {
+      background:#f8f9ff; border-radius:12px;
+      padding:16px 20px; margin-bottom:12px;
+      border-left:4px solid #4f46e5;
+      display:flex; gap:14px; align-items:flex-start;
+    }
+    .tip-num {
+      background:#4f46e5; color:white;
+      width:28px; height:28px; border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+      font-size:13px; font-weight:700; flex-shrink:0;
+    }
+    .tip-text { font-size:14px; color:#444; line-height:1.6; }
+    .skills-section  { margin-top:24px; }
+    .missing-section { margin-top:20px; }
+    .skills-section h3,
+    .missing-section h3 { font-size:18px; font-weight:700; margin-bottom:12px; color:#1a1a2e; }
+    .skill-chip {
+      display:inline-block; background:#eef2ff; color:#4f46e5;
+      padding:6px 16px; border-radius:20px;
+      font-size:13px; font-weight:600; margin:4px;
+    }
+    .missing-chip {
+      display:inline-block; background:#fff5f5; color:#c53030;
+      padding:6px 16px; border-radius:20px;
+      font-size:13px; font-weight:600; margin:4px;
+      border:1px solid #feb2b2;
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>🤖 AI Resume Scorer</h1>
+  <div>
+    <a href="/dashboard">← Dashboard</a>
+    <a href="/logout">Logout</a>
+  </div>
+</div>
+
+<div class="main">
+  <div class="page-title">🤖 AI Resume Scorer</div>
+  <div class="page-sub">Paste your resume — AI scores it and gives tips instantly!</div>
+
+  <div class="tips-row">
+    <span class="tip-pill">✅ ATS Score out of 100</span>
+    <span class="tip-pill">✅ 3 Improvement Tips</span>
+    <span class="tip-pill">✅ Skills Analysis</span>
+    <span class="tip-pill">✅ Missing Sections</span>
+    <span class="tip-pill">⚡ Results in 5 seconds</span>
+  </div>
+
+  <!-- Input -->
+  <div class="scorer-box">
+    <h2>📄 Paste Your Resume Text Here</h2>
+    <textarea id="resumeText" placeholder="Paste your complete resume here..."></textarea>
+    <div class="char-count"><span id="charCount">0</span> characters</div>
+    <button class="sample-btn" onclick="fillSample()">📋 Fill with Sample Resume</button>
+    <button class="btn-score" id="scoreBtn" onclick="scoreResume()">
+      <span class="spinner" id="spinner"></span>
+      <span id="btnText">🤖 Analyze My Resume with AI</span>
+    </button>
+  </div>
+
+  <!-- Result -->
+  <div class="result-box" id="resultBox">
+    <div class="score-section">
+      <div class="score-ring-wrap">
+        <div class="score-ring" id="scoreRing">
+          <div class="score-inner">
+            <div class="score-number" id="scoreNum">0</div>
+            <div class="score-total">/100</div>
+          </div>
+        </div>
+        <div class="score-label" id="scoreLabel">Analyzing...</div>
+      </div>
+      <div class="score-info">
+        <span class="level-badge" id="levelBadge">Loading...</span>
+        <h3 id="summaryText">Analyzing your resume...</h3>
+        <p id="summaryDetail">Please wait.</p>
+      </div>
+    </div>
+
+    <div class="tips-section">
+      <h3>💡 Top 3 Improvement Tips</h3>
+      <div class="tip-card">
+        <div class="tip-num">1</div>
+        <div class="tip-text" id="tip1">Loading...</div>
+      </div>
+      <div class="tip-card" style="border-left-color:#06b6d4">
+        <div class="tip-num" style="background:#06b6d4">2</div>
+        <div class="tip-text" id="tip2">Loading...</div>
+      </div>
+      <div class="tip-card" style="border-left-color:#10b981">
+        <div class="tip-num" style="background:#10b981">3</div>
+        <div class="tip-text" id="tip3">Loading...</div>
+      </div>
+    </div>
+
+    <div class="skills-section">
+      <h3>🛠 Skills Found in Resume</h3>
+      <div id="skillsFound"></div>
+    </div>
+
+    <div class="missing-section">
+      <h3>⚠ Missing / Needs Improvement</h3>
+      <div id="missingItems"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Character counter
+  document.getElementById('resumeText').addEventListener('input', function() {
+    document.getElementById('charCount').textContent = this.value.length;
+  });
+
+  // Fill sample
+  function fillSample() {
+    var sample = "Rahul Sharma\nrahul@email.com | +91 9876543210\n\n"
+      + "EDUCATION\nB.Tech Computer Science — XYZ College (2021-2025)\nCGPA: 8.5/10\n\n"
+      + "TECHNICAL SKILLS\nJava, Python, JavaScript, SQL, Spring Boot, React, MySQL, Git, Docker\n\n"
+      + "EXPERIENCE\nJava Developer Intern — ABC Tech (May 2024 - Aug 2024)\n"
+      + "• Built REST APIs using Java Spring Boot\n"
+      + "• Optimized MySQL queries by 40%\n\n"
+      + "PROJECTS\n1. Smart Placement Portal (Java, MySQL, HTML/CSS/JS)\n"
+      + "2. Face Recognition Attendance (Python, OpenCV)\n\n"
+      + "ACHIEVEMENTS\n• 1st Place Hackathon 2024\n• 5-Star Java HackerRank\n\n"
+      + "CERTIFICATIONS\n• Java — Coursera\n• AWS Cloud Practitioner";
+    document.getElementById('resumeText').value = sample;
+    document.getElementById('charCount').textContent = sample.length;
+  }
+
+  // Score resume
+  function scoreResume() {
+    var text = document.getElementById('resumeText').value.trim();
+    if (text.length < 50) {
+      alert('Please paste your resume first!');
+      return;
+    }
+
+    var btn     = document.getElementById('scoreBtn');
+    var spinner = document.getElementById('spinner');
+    var btnText = document.getElementById('btnText');
+
+    btn.disabled          = true;
+    spinner.style.display = 'block';
+    btnText.textContent   = 'AI is analyzing your resume...';
+    document.getElementById('resultBox').style.display = 'none';
+
+    fetch('/ai-score', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body:    'resumeText=' + encodeURIComponent(text)
+    })
+    .then(function(res) {
+      return res.text(); // get as text first
+    })
+    .then(function(text) {
+      console.log('Raw response:', text);
+      var data = JSON.parse(text);
+      console.log('Parsed data:', data);
+
+      btn.disabled          = false;
+      spinner.style.display = 'none';
+      btnText.textContent   = '🤖 Analyze My Resume with AI';
+
+      if (data.success) {
+        showResult(data);
+      } else {
+        alert('Error: ' + (data.message || 'Unknown error'));
+      }
+    })
+    .catch(function(err) {
+      console.log('Error:', err);
+      btn.disabled          = false;
+      spinner.style.display = 'none';
+      btnText.textContent   = '🤖 Analyze My Resume with AI';
+      alert('Error: ' + err.message);
+    });
+  }
+
+  // Show result
+  function showResult(data) {
+    console.log('showResult called with:', data);
+
+    var score = parseInt(data.score) || 0;
+    var color = score >= 80 ? '#10b981' :
+                score >= 60 ? '#4f46e5' :
+                score >= 40 ? '#f59e0b' : '#ef4444';
+
+    // Score ring
+    document.getElementById('scoreRing').style.background =
+      'conic-gradient(' + color + ' ' + score + '%, #e8e8f0 0%)';
+    document.getElementById('scoreNum').style.color = color;
+
+    // Animate number
+    var n = 0;
+    var t = setInterval(function() {
+      n += 2;
+      if (n >= score) { n = score; clearInterval(t); }
+      document.getElementById('scoreNum').textContent = n;
+    }, 20);
+
+    // Level
+    var level  = data.level || 'Average';
+    var lc     = level === 'Excellent' ? '#10b981' :
+                 level === 'Good'      ? '#4f46e5' :
+                 level === 'Average'   ? '#f59e0b' : '#ef4444';
+    var badge  = document.getElementById('levelBadge');
+    badge.textContent      = level;
+    badge.style.background = lc + '20';
+    badge.style.color      = lc;
+
+    var labels = {
+      'Excellent': '🏆 Outstanding!',
+      'Good':      '👍 Good Resume',
+      'Average':   '📈 Needs Work',
+      'Poor':      '⚠ Major Changes Needed'
+    };
+    document.getElementById('scoreLabel').textContent  = labels[level] || level;
+    document.getElementById('summaryText').textContent = data.summary || 'Resume analyzed!';
+    document.getElementById('summaryDetail').textContent =
+      'AI found ' + (data.skillsFound ? data.skillsFound.length : 0) + ' skills in your resume.';
+
+    // Tips
+    var tips = data.tips || [];
+    document.getElementById('tip1').textContent = tips[0] || 'No tip available';
+    document.getElementById('tip2').textContent = tips[1] || 'No tip available';
+    document.getElementById('tip3').textContent = tips[2] || 'No tip available';
+
+    // Skills
+    var sd = document.getElementById('skillsFound');
+    sd.innerHTML = '';
+    (data.skillsFound || []).forEach(function(s) {
+      var c = document.createElement('span');
+      c.className   = 'skill-chip';
+      c.textContent = s.trim();
+      sd.appendChild(c);
+    });
+
+    // Missing
+    var md = document.getElementById('missingItems');
+    md.innerHTML = '';
+    (data.missing || []).forEach(function(m) {
+      var c = document.createElement('span');
+      c.className   = 'missing-chip';
+      c.textContent = m.trim();
+      md.appendChild(c);
+    });
+
+    // Show result box
+    var rb = document.getElementById('resultBox');
+    rb.style.display = 'block';
+    rb.scrollIntoView({ behavior: 'smooth' });
+
+    console.log('✅ Result displayed successfully!');
+  }
+</script>
+
+</body>
+</html>

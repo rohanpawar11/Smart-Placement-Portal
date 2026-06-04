@@ -1,0 +1,11 @@
+# Secret files — never upload these
+config.properties
+
+# Compiled files — no need to upload
+*.class
+
+# Upload folder — personal files
+uploads/
+
+# JAR files — too large for GitHub
+*.jar
